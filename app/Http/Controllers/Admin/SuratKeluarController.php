@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SuratKeluar;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class SuratKeluarController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = SuratKeluar::query();
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('perihal', 'like', "%{$s}%")
+                  ->orWhere('alamat_penerima', 'like', "%{$s}%")
+                  ->orWhere('no_surat', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('bulan')) {
+            $query->where('bulan', $request->bulan);
+        }
+
+        $suratKeluar = $query->orderBy('created_at')->orderBy('id')->paginate(15)->withQueryString();
+
+        return view('admin.surat-keluar.index', compact('suratKeluar'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.surat-keluar.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'no_berkas'      => 'nullable|string|max:100',
+            'alamat_penerima'=> 'required|string|max:500',
+            'email_penerima' => 'required|email|max:255',
+            'tanggal_surat'  => 'required|date',
+            'perihal'        => 'required|string|max:500',
+            'no_petunjuk'    => 'nullable|string|max:100',
+            'no_surat'       => 'nullable|string|max:100',
+            'bulan'          => 'nullable|string|max:20',
+            'file_surat'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $tahun  = now()->year;
+        $noUrut = SuratKeluar::whereYear('created_at', $tahun)->count() + 1;
+
+        $filePath = null;
+        if ($request->hasFile('file_surat')) {
+            $filePath = $request->file('file_surat')->store('surat_keluar', 'public');
+        }
+
+        SuratKeluar::create(array_merge($validated, [
+            'no_urut'   => $noUrut,
+            'file_path' => $filePath,
+        ]));
+
+        return redirect()->route('admin.surat-keluar.index')
+            ->with('success', 'Surat keluar berhasil ditambahkan.');
+    }
+
+    public function show(SuratKeluar $suratKeluar): View
+    {
+        return view('admin.surat-keluar.show', compact('suratKeluar'));
+    }
+
+    public function edit(SuratKeluar $suratKeluar): View
+    {
+        return view('admin.surat-keluar.edit', compact('suratKeluar'));
+    }
+
+    public function update(Request $request, SuratKeluar $suratKeluar): RedirectResponse
+    {
+        $validated = $request->validate([
+            'no_berkas'      => 'nullable|string|max:100',
+            'alamat_penerima'=> 'required|string|max:500',
+            'email_penerima' => 'nullable|email|max:255',
+            'tanggal_surat'  => 'required|date',
+            'perihal'        => 'required|string|max:500',
+            'no_petunjuk'    => 'nullable|string|max:100',
+            'no_surat'       => 'nullable|string|max:100',
+            'bulan'          => 'nullable|string|max:20',
+            'file_surat'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        if ($request->hasFile('file_surat')) {
+            if ($suratKeluar->file_path) {
+                \Storage::disk('public')->delete($suratKeluar->file_path);
+            }
+            $validated['file_path'] = $request->file('file_surat')->store('surat_keluar', 'public');
+        }
+
+        $suratKeluar->update($validated);
+
+        return redirect()->route('admin.surat-keluar.index')
+            ->with('success', 'Surat keluar berhasil diperbarui.');
+    }
+
+    public function destroy(SuratKeluar $suratKeluar): RedirectResponse
+    {
+        $tahun = $suratKeluar->created_at->year;
+        $filePath = $suratKeluar->file_path;
+
+        DB::transaction(function () use ($suratKeluar, $tahun) {
+            $suratTahunIni = SuratKeluar::whereYear('created_at', $tahun)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            $suratKeluar->delete();
+
+            $noUrut = 1;
+            foreach ($suratTahunIni as $surat) {
+                if ($surat->id !== $suratKeluar->id) {
+                    $surat->update(['no_urut' => $noUrut++]);
+                }
+            }
+        });
+
+        if ($filePath) {
+            Storage::disk('public')->delete($filePath);
+        }
+
+        return redirect()->route('admin.surat-keluar.index')
+            ->with('success', 'Surat keluar berhasil dihapus.');
+    }
+}
