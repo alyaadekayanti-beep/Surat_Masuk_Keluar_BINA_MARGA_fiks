@@ -67,8 +67,13 @@
                     <td class="px-4 py-3">
                         <div class="flex items-center justify-center gap-1">
                             {{-- Tombol Disposisi --}}
-                            <button onclick="openDisposisi({{ $surat->id }}, '{{ addslashes($surat->perihal) }}', {{ $surat->disposisi ? 'true' : 'false' }}, {{ $surat->disposisi ? json_encode($surat->disposisi) : 'null' }})"
-                                class="p-1.5 text-orange-600 hover:bg-orange-50 rounded-lg transition-all" title="Disposisi">
+                            <button type="button"
+                                class="btn-disposisi p-1.5 text-orange-600 hover:bg-orange-50 rounded-lg transition-all"
+                                data-surat-id="{{ $surat->id }}"
+                                data-perihal="{{ $surat->perihal }}"
+                                data-has-disposisi="{{ $surat->disposisi ? '1' : '0' }}"
+                                data-disposisi="{{ $surat->disposisi ? $surat->disposisi->toJson() : '' }}"
+                                title="Disposisi">
                                 <i class="fas fa-tasks text-xs"></i>
                             </button>
                             {{-- Edit --}}
@@ -252,6 +257,21 @@ function closeDisposisi() {
     document.getElementById('modalDisposisi').classList.add('hidden');
     document.getElementById('modalDisposisi').classList.remove('flex');
 }
+
+document.querySelectorAll('.btn-disposisi').forEach(button => {
+    button.addEventListener('click', () => {
+        const disposisiData = button.dataset.disposisi
+            ? JSON.parse(button.dataset.disposisi)
+            : null;
+
+        openDisposisi(
+            Number(button.dataset.suratId),
+            button.dataset.perihal,
+            button.dataset.hasDisposisi === '1',
+            disposisiData
+        );
+    });
+});
 
 // Visual feedback untuk sifat surat
 document.querySelectorAll('.sifat-radio').forEach(radio => {
