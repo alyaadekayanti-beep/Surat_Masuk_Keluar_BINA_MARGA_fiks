@@ -68,16 +68,29 @@
             @if($suratMasuk->file_path)
             <div class="flex gap-4">
                 <span class="text-xs text-gray-500 w-36 flex-shrink-0 mt-0.5">Lampiran</span>
-                <div class="flex items-center gap-3">
-                    <a href="{{ $fileUrl }}" target="_blank"
-                       class="text-sm text-primary-600 hover:text-primary-800 flex items-center gap-1.5">
-                        <i class="fas fa-eye text-xs"></i> Lihat File
-                    </a>
-                    <span class="text-gray-300">|</span>
-                    <a href="{{ $fileDownload }}" target="_blank"
-                       class="text-sm text-green-600 hover:text-green-800 flex items-center gap-1.5">
-                        <i class="fas fa-file-download text-xs"></i> Download
-                    </a>
+                <div class="space-y-2">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <a href="{{ $fileViewUrl }}" target="_blank"
+                           class="inline-flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-800 font-medium">
+                            <i class="fas fa-eye text-xs"></i> Lihat Surat
+                        </a>
+                        <span class="text-gray-300">|</span>
+                        <a href="{{ $fileDownloadUrl }}"
+                           class="inline-flex items-center gap-1.5 text-sm text-green-600 hover:text-green-800 font-medium">
+                            <i class="fas fa-file-download text-xs"></i> Download Surat
+                        </a>
+                    </div>
+                    @if($hasDrive)
+                    <div class="inline-flex items-center gap-1.5 text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-lg">
+                        <i class="fab fa-google-drive text-blue-400"></i>
+                        Tersimpan di Google Drive — ARSIP SURAT/Surat Masuk
+                    </div>
+                    @else
+                    <div class="inline-flex items-center gap-1.5 text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-lg">
+                        <i class="fas fa-server text-gray-400"></i>
+                        Tersimpan di server lokal
+                    </div>
+                    @endif
                 </div>
             </div>
             @endif

@@ -11,7 +11,7 @@ class SuratKeluar extends Model
     protected $fillable = [
         'no_urut', 'no_surat_auto', 'no_berkas', 'alamat_penerima', 'email_penerima',
         'tanggal_surat', 'perihal', 'no_petunjuk',
-        'no_surat', 'bulan', 'file_path',
+        'no_surat', 'bulan', 'file_path', 'gdrive_file_id', 'gdrive_url',
     ];
 
     protected $casts = [

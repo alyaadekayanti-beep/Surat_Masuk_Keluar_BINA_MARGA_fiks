@@ -63,17 +63,25 @@ class SuratKeluarController extends Controller
             'file_surat'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ]);
 
-        $filePath = null;
+        $filePath     = null;
+        $gdriveFileId = null;
+        $gdriveUrl    = null;
+
         if ($request->hasFile('file_surat')) {
-            $filePath = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
+            $result       = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
+            $filePath     = $result['file_path'];
+            $gdriveFileId = $result['gdrive_file_id'];
+            $gdriveUrl    = $result['gdrive_url'];
         }
 
         $nomor = $this->nomor->generate();
 
         SuratKeluar::create(array_merge($validated, [
-            'no_urut'       => $nomor['no_urut'],
-            'no_surat_auto' => $nomor['no_surat_auto'],
-            'file_path'     => $filePath,
+            'no_urut'        => $nomor['no_urut'],
+            'no_surat_auto'  => $nomor['no_surat_auto'],
+            'file_path'      => $filePath,
+            'gdrive_file_id' => $gdriveFileId,
+            'gdrive_url'     => $gdriveUrl,
         ]));
 
         return redirect()->route('admin.surat-keluar.index')
@@ -82,10 +90,11 @@ class SuratKeluarController extends Controller
 
     public function show(SuratKeluar $suratKeluar): View
     {
-        $fileUrl      = $this->drive->getUrl($suratKeluar->file_path);
-        $fileDownload = $this->drive->getDownloadUrl($suratKeluar->file_path);
+        $fileViewUrl     = $suratKeluar->file_path ? route('admin.surat-keluar.file.view', $suratKeluar) : null;
+        $fileDownloadUrl = $suratKeluar->file_path ? route('admin.surat-keluar.file.download', $suratKeluar) : null;
+        $hasDrive        = (bool) $suratKeluar->gdrive_file_id;
 
-        return view('admin.surat-keluar.show', compact('suratKeluar', 'fileUrl', 'fileDownload'));
+        return view('admin.surat-keluar.show', compact('suratKeluar', 'fileViewUrl', 'fileDownloadUrl', 'hasDrive'));
     }
 
     public function edit(SuratKeluar $suratKeluar): View
@@ -107,8 +116,11 @@ class SuratKeluarController extends Controller
         ]);
 
         if ($request->hasFile('file_surat')) {
-            $this->drive->delete($suratKeluar->file_path);
-            $validated['file_path'] = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
+            $this->drive->delete($suratKeluar->file_path, $suratKeluar->gdrive_file_id);
+            $result = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
+            $validated['file_path']      = $result['file_path'];
+            $validated['gdrive_file_id'] = $result['gdrive_file_id'];
+            $validated['gdrive_url']     = $result['gdrive_url'];
         }
 
         // no_surat_auto tidak boleh diubah lewat form edit
@@ -140,7 +152,7 @@ class SuratKeluarController extends Controller
             }
         });
 
-        $this->drive->delete($filePath);
+        $this->drive->delete($filePath, $suratKeluar->gdrive_file_id ?? null);
 
         return redirect()->route('admin.surat-keluar.index')
             ->with('success', 'Surat keluar berhasil dihapus.');

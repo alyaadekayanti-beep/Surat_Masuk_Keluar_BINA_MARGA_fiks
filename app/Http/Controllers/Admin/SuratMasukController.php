@@ -66,18 +66,26 @@ class SuratMasukController extends Controller
             'file_surat'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ]);
 
-        $filePath = null;
+        $filePath      = null;
+        $gdriveFileId  = null;
+        $gdriveUrl     = null;
+
         if ($request->hasFile('file_surat')) {
-            $filePath = $this->drive->upload($request->file('file_surat'), 'surat_masuk');
+            $result       = $this->drive->upload($request->file('file_surat'), 'surat_masuk');
+            $filePath     = $result['file_path'];
+            $gdriveFileId = $result['gdrive_file_id'];
+            $gdriveUrl    = $result['gdrive_url'];
         }
         unset($validated['file_surat']);
 
         $nomor = app(NomorSuratService::class)->generate();
 
         $surat = SuratMasuk::create(array_merge($validated, [
-            'no_urut'       => $nomor['no_urut'],
-            'no_surat_auto' => $nomor['no_surat_auto'],
-            'file_path'     => $filePath,
+            'no_urut'        => $nomor['no_urut'],
+            'no_surat_auto'  => $nomor['no_surat_auto'],
+            'file_path'      => $filePath,
+            'gdrive_file_id' => $gdriveFileId,
+            'gdrive_url'     => $gdriveUrl,
         ]));
 
         // Kirim email konfirmasi ke pengirim jika ada email (best-effort)
@@ -100,10 +108,12 @@ class SuratMasukController extends Controller
     {
         $suratMasuk->load(['user', 'disposisi', 'ruangan']);
 
-        $fileUrl      = $this->drive->getUrl($suratMasuk->file_path);
-        $fileDownload = $this->drive->getDownloadUrl($suratMasuk->file_path);
+        // URL aman via controller (tidak ekspos ID Drive ke frontend)
+        $fileViewUrl     = $suratMasuk->file_path ? route('admin.surat-masuk.file.view', $suratMasuk) : null;
+        $fileDownloadUrl = $suratMasuk->file_path ? route('admin.surat-masuk.file.download', $suratMasuk) : null;
+        $hasDrive        = (bool) $suratMasuk->gdrive_file_id;
 
-        return view('admin.surat-masuk.show', compact('suratMasuk', 'fileUrl', 'fileDownload'));
+        return view('admin.surat-masuk.show', compact('suratMasuk', 'fileViewUrl', 'fileDownloadUrl', 'hasDrive'));
     }
 
     public function edit(SuratMasuk $suratMasuk): View
@@ -130,8 +140,11 @@ class SuratMasukController extends Controller
 
         if ($request->hasFile('file_surat')) {
             // Hapus file lama lalu upload yang baru
-            $this->drive->delete($suratMasuk->file_path);
-            $validated['file_path'] = $this->drive->upload($request->file('file_surat'), 'surat_masuk');
+            $this->drive->delete($suratMasuk->file_path, $suratMasuk->gdrive_file_id);
+            $result = $this->drive->upload($request->file('file_surat'), 'surat_masuk');
+            $validated['file_path']      = $result['file_path'];
+            $validated['gdrive_file_id'] = $result['gdrive_file_id'];
+            $validated['gdrive_url']     = $result['gdrive_url'];
         }
 
         $suratMasuk->update($validated);
@@ -142,8 +155,9 @@ class SuratMasukController extends Controller
 
     public function destroy(SuratMasuk $suratMasuk): RedirectResponse
     {
-        $tahun    = $suratMasuk->created_at->year;
-        $filePath = $suratMasuk->file_path;
+        $tahun        = $suratMasuk->created_at->year;
+        $filePath     = $suratMasuk->file_path;
+        $gdriveFileId = $suratMasuk->gdrive_file_id;
 
         DB::transaction(function () use ($suratMasuk, $tahun) {
             $suratTahunIni = SuratMasuk::whereYear('created_at', $tahun)
@@ -162,7 +176,7 @@ class SuratMasukController extends Controller
             }
         });
 
-        $this->drive->delete($filePath);
+        $this->drive->delete($filePath, $gdriveFileId);
 
         return redirect()->route('admin.surat-masuk.index')
             ->with('success', 'Surat masuk berhasil dihapus.');

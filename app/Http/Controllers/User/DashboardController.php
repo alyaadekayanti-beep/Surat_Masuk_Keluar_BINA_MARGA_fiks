@@ -149,10 +149,15 @@ class DashboardController extends Controller
 
         abort_if(! $suratKeluar->file_path, 404, 'File surat balasan tidak tersedia.');
 
-        // File di Google Drive → redirect ke URL download Drive
-        $downloadUrl = $this->drive->getDownloadUrl($suratKeluar->file_path);
-        if (str_starts_with($suratKeluar->file_path, 'gdrive:')) {
-            return redirect($downloadUrl);
+        // File di Google Drive → stream via service (tidak via link publik)
+        if ($suratKeluar->gdrive_file_id && $this->drive->isConfigured()) {
+            try {
+                return $this->drive->downloadFile($suratKeluar->gdrive_file_id);
+            } catch (\Throwable $e) {
+                Log::warning('[UserDashboard] Gagal stream dari Drive, fallback ke lokal.', [
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         // File lokal

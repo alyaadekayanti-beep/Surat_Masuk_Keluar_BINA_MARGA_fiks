@@ -83,13 +83,23 @@
 
             @if($suratMasuk->file_path)
             <div class="bg-gray-50 rounded-xl p-3 flex items-center gap-3">
-                <i class="fas fa-file text-gray-400"></i>
+                <i class="fab fa-google-drive text-blue-400"></i>
                 <p class="text-xs text-gray-600 flex-1">File saat ini:
-                    <a href="{{ app(\App\Services\GoogleDriveService::class)->getUrl($suratMasuk->file_path) }}"
+                    <a href="{{ route('admin.surat-masuk.file.view', $suratMasuk) }}"
                        target="_blank" class="font-medium text-primary-600 hover:underline">
-                        Lihat / Download
+                        Lihat
+                    </a>
+                    &nbsp;|&nbsp;
+                    <a href="{{ route('admin.surat-masuk.file.download', $suratMasuk) }}"
+                       class="font-medium text-green-600 hover:underline">
+                        Download
                     </a>
                 </p>
+                @if($suratMasuk->gdrive_file_id)
+                <span class="text-xs text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full flex-shrink-0">
+                    <i class="fab fa-google-drive text-xs mr-0.5"></i>Drive
+                </span>
+                @endif
             </div>
             @endif
 

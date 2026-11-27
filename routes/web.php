@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\DisposisiController;
+use App\Http\Controllers\Admin\FileController;
 use App\Http\Controllers\Admin\RuanganController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SuratKeluarController;
@@ -60,6 +61,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Pencarian Global
     Route::get('/search', [SearchController::class, 'index'])->name('search');
+
+    // Stream file aman (via controller, bukan URL publik)
+    Route::get('/surat-masuk/{suratMasuk}/file/view',     [FileController::class, 'viewSuratMasuk'])->name('surat-masuk.file.view');
+    Route::get('/surat-masuk/{suratMasuk}/file/download', [FileController::class, 'downloadSuratMasuk'])->name('surat-masuk.file.download');
+    Route::get('/surat-keluar/{suratKeluar}/file/view',     [FileController::class, 'viewSuratKeluar'])->name('surat-keluar.file.view');
+    Route::get('/surat-keluar/{suratKeluar}/file/download', [FileController::class, 'downloadSuratKeluar'])->name('surat-keluar.file.download');
 });
 
 /*

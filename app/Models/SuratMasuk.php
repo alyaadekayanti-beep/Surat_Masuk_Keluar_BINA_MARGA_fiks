@@ -14,7 +14,7 @@ class SuratMasuk extends Model
     protected $fillable = [
         'no_urut', 'no_surat_auto', 'no_berkas', 'alamat_pengirim', 'email_pengirim',
         'tanggal_surat', 'no_surat', 'perihal', 'no_petunjuk',
-        'no_paket', 'file_path', 'user_id', 'ruangan_id',
+        'no_paket', 'file_path', 'gdrive_file_id', 'gdrive_url', 'user_id', 'ruangan_id',
     ];
 
     protected $casts = [
