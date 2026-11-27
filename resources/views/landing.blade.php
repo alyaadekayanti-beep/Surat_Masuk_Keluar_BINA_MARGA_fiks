@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Sistem Agenda Surat — Dinas Bina Marga</title>
+    <title>Sistem Agenda Surat — Bidang Bina Marga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -45,7 +45,7 @@
                 class="w-9 h-9 object-cover rounded-lg">
             </div>
             <div>
-                <p class="text-sm font-semibold text-gray-900 leading-tight">Dinas Bina Marga</p>
+                <p class="text-sm font-semibold text-gray-900 leading-tight">Bidang Bina Marga</p>
                 <p class="text-xs text-gray-500">Sistem Agenda Surat</p>
             </div>
         </div>
@@ -58,10 +58,13 @@
                     <i class="fas fa-th-large text-xs"></i> Dashboard
                 </a>
             @else
-                
+                <a href="{{ route('register', ['role' => 'user']) }}"
+                   class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 px-4 py-2 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
+                    <i class="fas fa-user-plus text-xs"></i> Daftar
+                </a>
                 <div class="relative" id="loginDropdownWrapper">
                     <button onclick="toggleLoginMenu()" class="btn-primary">
-                        <i class="fas fa-user text-xs"></i> Masuk
+                        <i class="fas fa-sign-in-alt text-xs"></i> Masuk
                         <i class="fas fa-chevron-down text-xs"></i>
                     </button>
                     <div id="loginMenu" class="hidden absolute right-0 top-12 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50">
@@ -103,16 +106,22 @@
                     <span class="text-primary-600">Lebih Efisien</span>
                 </h1>
                 <p class="text-gray-500 text-base leading-relaxed mb-8 max-w-md">
-                    Platform pengelolaan agenda surat masuk, surat keluar, dan disposisi Dinas Bina Marga yang terintegrasi, mudah digunakan, dan dapat diakses kapan saja.
+                    Platform pengelolaan agenda surat masuk, surat keluar, dan disposisi Bidang Bina Marga yang terintegrasi, mudah digunakan, dan dapat diakses kapan saja.
                 </p>
 
                 <div class="flex flex-wrap gap-4 mb-10">
-                    <a href="#form-surat" class="btn-primary py-3 px-7 shadow-lg shadow-primary-200">
-                        <i class="fas fa-paper-plane text-xs"></i> Kirim Surat Sekarang
-                    </a>
-                    <a href="#fitur" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 px-4 py-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
-                        Pelajari Fitur <i class="fas fa-arrow-down text-xs"></i>
-                    </a>
+                    @auth
+                        <a href="{{ route('user.dashboard') }}" class="btn-primary py-3 px-7 shadow-lg shadow-primary-200">
+                            <i class="fas fa-paper-plane text-xs"></i> Kirim Surat Sekarang
+                        </a>
+                    @else
+                        <a href="{{ route('register', ['role' => 'user']) }}" class="btn-primary py-3 px-7 shadow-lg shadow-primary-200">
+                            <i class="fas fa-user-plus text-xs"></i> Daftar & Kirim Surat
+                        </a>
+                        <a href="{{ route('login', ['role' => 'user']) }}" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 px-4 py-3 rounded-xl border border-gray-200 hover:border-gray-300 transition-all">
+                            Sudah punya akun? Masuk <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    @endauth
                 </div>
 
                 {{-- Stats --}}
@@ -194,113 +203,83 @@
     </div>
 </section>
 
-{{-- ===== FORM KIRIM SURAT ===== --}}
+{{-- ===== CTA KIRIM SURAT ===== --}}
 <section id="form-surat" class="py-20 px-6 bg-white">
-    <div class="max-w-2xl mx-auto">
+    <div class="max-w-2xl mx-auto text-center">
         <div class="text-center mb-10">
-            <p class="text-xs text-primary-600 font-semibold uppercase tracking-widest mb-3">Layanan Publik</p>
+            <p class="text-xs text-primary-600 font-semibold uppercase tracking-widest mb-3">Layanan Pengiriman Surat</p>
             <h2 class="text-3xl font-bold text-gray-900 mb-4">Kirim Surat ke Kami</h2>
-            <p class="text-gray-500 text-sm leading-relaxed">Isi formulir di bawah untuk mengirimkan surat secara resmi. Konfirmasi akan dikirim ke email Anda.</p>
+            <p class="text-gray-500 text-sm leading-relaxed max-w-lg mx-auto">
+                Untuk mengirimkan surat secara resmi, Anda perlu <strong>mendaftar akun</strong> terlebih dahulu.
+                Dengan akun, Anda dapat memantau status surat dan menerima balasan langsung di dashboard.
+            </p>
         </div>
 
-        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-8">
-            <form id="formSurat" enctype="multipart/form-data" novalidate>
-                @csrf
-                <div class="space-y-5">
-                    {{-- Alamat Pengirim --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                            Alamat / Instansi Pengirim <span class="text-red-500">*</span>
-                        </label>
-                        <textarea name="alamat_pengirim" rows="2" class="form-input resize-none"
-                            placeholder="Nama instansi atau perorangan beserta alamat lengkap"></textarea>
-                        <p class="error-msg hidden text-xs text-red-500 mt-1"></p>
-                    </div>
-
-                    {{-- Email --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                            Email Pengirim <span class="text-red-500">*</span>
-                        </label>
-                        <input type="email" name="email_pengirim" class="form-input"
-                            placeholder="instansi@gmail.com">
-                        <p class="error-msg hidden text-xs text-red-500 mt-1"></p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        {{-- Tanggal Surat --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                                Tanggal Surat <span class="text-red-500">*</span>
-                            </label>
-                            <input type="date" name="tanggal_surat" class="form-input">
-                            <p class="error-msg hidden text-xs text-red-500 mt-1"></p>
-                        </div>
-
-                        {{-- Nomor Surat --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                                Nomor Surat
-                            </label>
-                            <input type="text" name="no_surat" class="form-input"
-                                placeholder="Contoh: 001/A/2024">
-                        </div>
-                    </div>
-
-                    {{-- Perihal --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                            Perihal Surat <span class="text-red-500">*</span>
-                        </label>
-                        <input type="text" name="perihal" class="form-input"
-                            placeholder="Isi singkat / subjek surat">
-                        <p class="error-msg hidden text-xs text-red-500 mt-1"></p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        {{-- No Petunjuk --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                                No. Petunjuk <span class="text-gray-400 font-normal normal-case">(opsional)</span>
-                            </label>
-                            <input type="text" name="no_petunjuk" class="form-input" placeholder="Kode klasifikasi">
-                        </div>
-
-                        {{-- No Paket --}}
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                                No. Paket <span class="text-gray-400 font-normal normal-case">(opsional)</span>
-                            </label>
-                            <input type="text" name="no_paket" class="form-input" placeholder="Nomor paket">
-                        </div>
-                    </div>
-
-                    {{-- Upload File --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5 uppercase tracking-wide">
-                            Lampiran Dokumen <span class="text-gray-400 font-normal normal-case">(opsional, maks. 10MB)</span>
-                        </label>
-                        <div class="relative">
-                            <input type="file" name="file_surat" id="file_surat"
-                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                            <div id="file-label" class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center hover:border-primary-300 hover:bg-primary-50 transition-all">
-                                <i class="fas fa-cloud-upload-alt text-gray-300 text-2xl mb-2"></i>
-                                <p class="text-sm text-gray-500">Klik atau seret file ke sini</p>
-                                <p class="text-xs text-gray-400 mt-1">PDF, DOC, DOCX, JPG, PNG</p>
-                            </div>
-                        </div>
-                        <p class="error-msg hidden text-xs text-red-500 mt-1"></p>
-                    </div>
-
-                    {{-- Submit --}}
-                    <button type="submit" id="btnSubmit" class="btn-primary w-full py-3 text-base shadow-lg shadow-primary-200">
-                        <i class="fas fa-paper-plane"></i>
-                        <span id="btnText">Kirim Surat</span>
-                    </button>
+        @auth
+            {{-- Sudah login → langsung ke dashboard --}}
+            <div class="bg-green-50 border border-green-100 rounded-2xl p-8">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-green-500 text-2xl"></i>
                 </div>
-            </form>
-        </div>
+                <p class="text-sm font-semibold text-gray-800 mb-1">Anda sudah masuk sebagai <span class="text-green-700">{{ auth()->user()->name }}</span></p>
+                <p class="text-xs text-gray-500 mb-5">Klik tombol di bawah untuk membuka dashboard dan mengirim surat.</p>
+                <a href="{{ route('user.dashboard') }}"
+                   class="btn-primary py-3 px-8 shadow-lg shadow-primary-200">
+                    <i class="fas fa-paper-plane text-xs"></i> Kirim Surat di Dashboard
+                </a>
+            </div>
+        @else
+            {{-- Belum login → tampilkan pilihan --}}
+            <div class="grid md:grid-cols-2 gap-6">
+                {{-- Daftar Akun Baru --}}
+                <div class="bg-primary-50 border border-primary-100 rounded-2xl p-7 flex flex-col items-center text-center">
+                    <div class="w-14 h-14 bg-primary-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-primary-200">
+                        <i class="fas fa-user-plus text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mb-2">Belum punya akun?</h3>
+                    <p class="text-xs text-gray-500 mb-5 leading-relaxed">
+                        Daftar gratis dalam 1 menit. Setelah mendaftar, Anda langsung bisa mengirim surat dan memantau statusnya.
+                    </p>
+                    <a href="{{ route('register', ['role' => 'user']) }}"
+                       class="btn-primary w-full py-2.5 justify-center shadow-md shadow-primary-100">
+                        <i class="fas fa-user-plus text-xs"></i> Daftar Sekarang
+                    </a>
+                </div>
+
+                {{-- Sudah Punya Akun --}}
+                <div class="bg-white border border-gray-200 rounded-2xl p-7 flex flex-col items-center text-center">
+                    <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+                        <i class="fas fa-sign-in-alt text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mb-2">Sudah punya akun?</h3>
+                    <p class="text-xs text-gray-500 mb-5 leading-relaxed">
+                        Masuk ke akun Anda untuk mulai mengirim surat dan melihat riwayat pengiriman.
+                    </p>
+                    <a href="{{ route('login', ['role' => 'user']) }}"
+                       class="inline-flex items-center justify-center gap-2 w-full py-2.5 text-sm font-medium text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all">
+                        <i class="fas fa-sign-in-alt text-xs"></i> Masuk ke Akun
+                    </a>
+                </div>
+            </div>
+
+            {{-- Info alur --}}
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6 text-xs text-gray-400">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0">1</span>
+                    Daftar akun
+                </div>
+                <i class="fas fa-arrow-right text-gray-300 hidden sm:block"></i>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0">2</span>
+                    Masuk ke dashboard
+                </div>
+                <i class="fas fa-arrow-right text-gray-300 hidden sm:block"></i>
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0">3</span>
+                    Kirim surat & pantau status
+                </div>
+            </div>
+        @endauth
     </div>
 </section>
 
@@ -314,32 +293,16 @@
                 class="w-9 h-9 object-cover rounded-lg">
             </div>
             <div>
-                <p class="text-sm font-semibold text-white">Dinas Bina Marga</p>
+                <p class="text-sm font-semibold text-white">Bidang Bina Marga</p>
                 <p class="text-xs text-primary-400">Sistem Agenda Surat Digital</p>
             </div>
         </div>
-        <p class="text-xs text-primary-500">© {{ date('Y') }} Dinas Bina Marga. Hak cipta dilindungi.</p>
+        <p class="text-xs text-primary-500">© {{ date('Y') }} Bidang Bina Marga. Hak cipta dilindungi.</p>
     </div>
 </footer>
 
 {{-- ===== MODAL SUKSES ===== --}}
-<div id="modalSukses" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="tutupModal()"></div>
-    <div class="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 text-center transform transition-all">
-        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-            <i class="fas fa-check text-green-500 text-2xl"></i>
-        </div>
-        <h3 class="text-xl font-bold text-gray-900 mb-2">Surat Berhasil Dikirim!</h3>
-        <p id="modalPesan" class="text-sm text-gray-500 mb-2">Surat Anda telah kami terima.</p>
-        <div class="bg-gray-50 rounded-xl px-4 py-3 mb-6">
-            <p class="text-xs text-gray-500 mb-1">Nomor Agenda Surat</p>
-            <p id="modalNoUrut" class="text-2xl font-bold text-primary-600"></p>
-        </div>
-        <button onclick="tutupModal()" class="btn-primary w-full py-3">
-            <i class="fas fa-check-circle"></i> Tutup
-        </button>
-    </div>
-</div>
+{{-- Dihapus: form kirim surat dipindah ke dashboard user --}}
 
 <script>
 // Toggle login dropdown
@@ -354,79 +317,6 @@ document.addEventListener('click', function(e) {
         document.getElementById('loginMenu')?.classList.add('hidden');
     }
 });
-
-// Preview nama file
-document.getElementById('file_surat')?.addEventListener('change', function() {
-    const label = document.getElementById('file-label');
-    if (this.files[0]) {
-        label.innerHTML = `
-            <i class="fas fa-file-alt text-primary-400 text-2xl mb-2"></i>
-            <p class="text-sm text-gray-700 font-medium">${this.files[0].name}</p>
-            <p class="text-xs text-gray-400 mt-1">${(this.files[0].size / 1024 / 1024).toFixed(2)} MB</p>
-        `;
-    }
-});
-
-// Submit form
-document.getElementById('formSurat').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnSubmit');
-    const btnText = document.getElementById('btnText');
-    btn.disabled = true;
-    btnText.textContent = 'Mengirim...';
-
-    // Clear errors
-    document.querySelectorAll('.error-msg').forEach(el => el.classList.add('hidden'));
-    document.querySelectorAll('.form-input').forEach(el => el.classList.remove('border-red-400'));
-
-    const formData = new FormData(this);
-
-    try {
-        const res = await fetch('{{ route("surat.kirim") }}', {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-            body: formData
-        });
-
-        const data = await res.json();
-
-        if (data.success) {
-            document.getElementById('modalPesan').textContent = data.message;
-            document.getElementById('modalNoUrut').textContent = '#' + data.no_urut;
-            document.getElementById('modalSukses').classList.remove('hidden');
-            document.getElementById('modalSukses').classList.add('flex');
-            this.reset();
-            document.getElementById('file-label').innerHTML = `
-                <i class="fas fa-cloud-upload-alt text-gray-300 text-2xl mb-2"></i>
-                <p class="text-sm text-gray-500">Klik atau seret file ke sini</p>
-                <p class="text-xs text-gray-400 mt-1">PDF, DOC, DOCX, JPG, PNG</p>
-            `;
-        } else if (data.errors) {
-            // Tampilkan errors validasi
-            for (const [field, messages] of Object.entries(data.errors)) {
-                const input = document.querySelector(`[name="${field}"]`);
-                if (input) {
-                    input.classList.add('border-red-400');
-                    const errEl = input.closest('div').querySelector('.error-msg');
-                    if (errEl) {
-                        errEl.textContent = messages[0];
-                        errEl.classList.remove('hidden');
-                    }
-                }
-            }
-        }
-    } catch (err) {
-        alert('Terjadi kesalahan. Silakan coba lagi.');
-    } finally {
-        btn.disabled = false;
-        btnText.textContent = 'Kirim Surat';
-    }
-});
-
-function tutupModal() {
-    document.getElementById('modalSukses').classList.add('hidden');
-    document.getElementById('modalSukses').classList.remove('flex');
-}
 </script>
 </body>
 </html>

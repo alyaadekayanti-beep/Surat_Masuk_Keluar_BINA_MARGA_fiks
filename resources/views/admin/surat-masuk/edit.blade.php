@@ -21,21 +21,27 @@
             </div>
             @endif
 
-            <div class="grid grid-cols-2 gap-4">
+            {{-- Nomor surat otomatis — ditampilkan saja, tidak bisa diubah manual --}}
+            <div class="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+                <i class="fas fa-hashtag text-primary-500 flex-shrink-0"></i>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Berkas</label>
-                    <input type="text" name="no_berkas" value="{{ old('no_berkas', $suratMasuk->no_berkas) }}"
-                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Surat</label>
-                    <input type="text" name="no_surat" value="{{ old('no_surat', $suratMasuk->no_surat) }}"
-                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
+                    <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Nomor Surat (Otomatis)</p>
+                    <p class="text-sm font-mono font-bold text-primary-700 mt-0.5">
+                        {{ $suratMasuk->no_surat_auto ?? '—' }}
+                    </p>
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">Alamat Pengirim <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Berkas</label>
+                <input type="text" name="no_berkas" value="{{ old('no_berkas', $suratMasuk->no_berkas) }}"
+                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                    Alamat Pengirim <span class="text-red-500">*</span>
+                </label>
                 <textarea name="alamat_pengirim" rows="2"
                     class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none">{{ old('alamat_pengirim', $suratMasuk->alamat_pengirim) }}</textarea>
             </div>
@@ -47,13 +53,17 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">Tanggal Surat <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                    Tanggal Surat <span class="text-red-500">*</span>
+                </label>
                 <input type="date" name="tanggal_surat" value="{{ old('tanggal_surat', $suratMasuk->tanggal_surat?->format('Y-m-d')) }}"
                     class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">Perihal <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                    Perihal <span class="text-red-500">*</span>
+                </label>
                 <input type="text" name="perihal" value="{{ old('perihal', $suratMasuk->perihal) }}"
                     class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
             </div>
@@ -74,9 +84,30 @@
             @if($suratMasuk->file_path)
             <div class="bg-gray-50 rounded-xl p-3 flex items-center gap-3">
                 <i class="fas fa-file text-gray-400"></i>
-                <p class="text-xs text-gray-600 flex-1">File saat ini: <span class="font-medium">{{ basename($suratMasuk->file_path) }}</span></p>
+                <p class="text-xs text-gray-600 flex-1">File saat ini:
+                    <a href="{{ app(\App\Services\GoogleDriveService::class)->getUrl($suratMasuk->file_path) }}"
+                       target="_blank" class="font-medium text-primary-600 hover:underline">
+                        Lihat / Download
+                    </a>
+                </p>
             </div>
             @endif
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                    Tujuan Ruangan / Unit
+                    <span class="text-gray-400 font-normal normal-case ml-1">(opsional)</span>
+                </label>
+                <select name="ruangan_id"
+                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white">
+                    <option value="">— Surat Umum / Tanpa Ruangan Spesifik —</option>
+                    @foreach($ruangan as $r)
+                        <option value="{{ $r->id }}" {{ old('ruangan_id', $suratMasuk->ruangan_id) == $r->id ? 'selected' : '' }}>
+                            {{ $r->nama_ruangan }}{{ $r->kode_ruangan ? ' (' . $r->kode_ruangan . ')' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
             <div>
                 <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
@@ -88,7 +119,7 @@
 
             <div class="flex gap-3 pt-2">
                 <a href="{{ route('admin.surat-masuk.index') }}"
-                   class="flex-1 text-center px-4 py-2.5 text-sm font-medium text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all">
+                    class="flex-1 text-center px-4 py-2.5 text-sm font-medium text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all">
                     Batal
                 </a>
                 <button type="submit"

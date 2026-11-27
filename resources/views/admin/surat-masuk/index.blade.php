@@ -20,10 +20,21 @@
                 <i class="fas fa-search"></i>
             </button>
         </form>
-        <a href="{{ route('admin.surat-masuk.create') }}"
-           class="flex items-center gap-2 bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary-700 transition-all flex-shrink-0">
-            <i class="fas fa-plus text-xs"></i> Tambah Surat
-        </a>
+        <div class="flex items-center gap-2 flex-shrink-0">
+            {{-- Ekspor --}}
+            <a href="{{ route('admin.surat-masuk.export.excel', request()->query()) }}"
+               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-green-700 border border-green-200 rounded-xl hover:bg-green-50 transition-all">
+                <i class="fas fa-file-excel text-green-600"></i> Excel
+            </a>
+            <a href="{{ route('admin.surat-masuk.export.pdf', request()->query()) }}"
+               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 border border-red-200 rounded-xl hover:bg-red-50 transition-all">
+                <i class="fas fa-file-pdf text-red-500"></i> PDF
+            </a>
+            <a href="{{ route('admin.surat-masuk.create') }}"
+               class="flex items-center gap-2 bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary-700 transition-all">
+                <i class="fas fa-plus text-xs"></i> Tambah Surat
+            </a>
+        </div>
     </div>
 
     {{-- Table --}}
@@ -50,9 +61,16 @@
                         <p class="text-gray-800 font-medium truncate max-w-[150px]">{{ $surat->alamat_pengirim }}</p>
                     </td>
                     <td class="px-4 py-3 text-gray-600 text-xs whitespace-nowrap">{{ $surat->tanggal_surat?->format('d/m/Y') }}</td>
-                    <td class="px-4 py-3 text-gray-600 text-xs font-mono">{{ $surat->no_surat ?: '-' }}</td>
+                    <td class="px-4 py-3 text-primary-700 text-xs font-mono font-semibold">
+                        {{ $surat->no_surat_auto ?: '-' }}
+                    </td>
                     <td class="px-4 py-3">
                         <p class="text-gray-800 truncate max-w-[200px]">{{ $surat->perihal }}</p>
+                        @if($surat->ruangan)
+                        <p class="text-xs text-sky-700 mt-0.5">
+                            <i class="fas fa-door-open mr-0.5"></i>{{ $surat->ruangan->nama_ruangan }}
+                        </p>
+                        @endif
                     </td>
                     <td class="px-4 py-3">
                         @if($surat->disposisi)
@@ -66,6 +84,11 @@
                     </td>
                     <td class="px-4 py-3">
                         <div class="flex items-center justify-center gap-1">
+                            {{-- Detail --}}
+                            <a href="{{ route('admin.surat-masuk.show', $surat) }}"
+                               class="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-all" title="Detail">
+                                <i class="fas fa-eye text-xs"></i>
+                            </a>
                             {{-- Tombol Disposisi --}}
                             <button type="button"
                                 class="btn-disposisi p-1.5 text-orange-600 hover:bg-orange-50 rounded-lg transition-all"
@@ -94,7 +117,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-4 py-12 text-center text-gray-400">
+                    <td colspan="9" class="px-4 py-12 text-center text-gray-400">
                         <i class="fas fa-inbox text-3xl text-gray-200 mb-3 block"></i>
                         <p class="text-sm">Belum ada data surat masuk</p>
                     </td>
@@ -136,7 +159,7 @@
                         Diteruskan Kepada <span class="text-red-500">*</span>
                     </label>
                     <div class="grid grid-cols-2 gap-2">
-                        @foreach(['Sekretaris','Kasi Perencanaan','Kasi Pelaksanaan','PPK','Bendahara','Staf Teknis','Pengawas Lapangan','Kepala Dinas'] as $tujuan)
+                        @foreach(['Kasi Perencanaan','Kasi Pembangunan','PPK','SKPD - TP','Pembuat Dokumen','Sekretaris BM'] as $tujuan)
                         <label class="flex items-center gap-2 p-2.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-primary-50 hover:border-primary-200 transition-all group">
                             <input type="checkbox" name="diteruskan_kepada[]" value="{{ $tujuan }}"
                                 class="w-3.5 h-3.5 text-primary-600 rounded border-gray-300 focus:ring-primary-400 tujuan-cb">

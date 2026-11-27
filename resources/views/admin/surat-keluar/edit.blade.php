@@ -20,6 +20,17 @@
             </div>
             @endif
 
+            {{-- Nomor surat otomatis — ditampilkan saja --}}
+            <div class="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+                <i class="fas fa-hashtag text-green-500 flex-shrink-0"></i>
+                <div>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide font-medium">Nomor Surat (Otomatis)</p>
+                    <p class="text-sm font-mono font-bold text-green-700 mt-0.5">
+                        {{ $suratKeluar->no_surat_auto ?? '—' }}
+                    </p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Berkas</label>
@@ -27,9 +38,10 @@
                         class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Surat</label>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Surat (Manual)</label>
                     <input type="text" name="no_surat" value="{{ old('no_surat', $suratKeluar->no_surat) }}"
-                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400">
+                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400"
+                        placeholder="Opsional">
                 </div>
             </div>
 
@@ -80,7 +92,12 @@
             @if($suratKeluar->file_path)
             <div class="bg-gray-50 rounded-xl p-3 flex items-center gap-3">
                 <i class="fas fa-file text-gray-400"></i>
-                <p class="text-xs text-gray-600">File saat ini: <span class="font-medium">{{ basename($suratKeluar->file_path) }}</span></p>
+                <p class="text-xs text-gray-600">File saat ini:
+                    <a href="{{ app(\App\Services\GoogleDriveService::class)->getUrl($suratKeluar->file_path) }}"
+                       target="_blank" class="font-medium text-primary-600 hover:underline">
+                        Lihat / Download
+                    </a>
+                </p>
             </div>
             @endif
 

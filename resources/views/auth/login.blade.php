@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — Bina Marga</title>
+    <title>Masuk — Bidang Bina Marga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -125,19 +125,29 @@
             </form>
 
             <div class="mt-6 pt-6 border-t border-gray-100 text-center">
+                @if($role === 'user')
                 <p class="text-sm text-gray-500">
                     Belum punya akun?
-                    <a href="{{ route('register', ['role' => $role]) }}"
+                    <a href="{{ route('register') }}"
                        class="text-primary-600 font-semibold hover:text-primary-800 transition-colors">
                         Daftar di sini
                     </a>
                 </p>
+                @else
+                <p class="text-sm text-gray-500">
+                    Login sebagai pengguna?
+                    <a href="{{ route('login', ['role' => 'user']) }}"
+                       class="text-primary-600 font-semibold hover:text-primary-800 transition-colors">
+                        Masuk sebagai Pengguna
+                    </a>
+                </p>
+                @endif
             </div>
         </div>
     </div>
 
     <p class="text-center text-xs text-gray-400 mt-6">
-        © {{ date('Y') }} Dinas Bina Marga — Sistem Agenda Surat
+        © {{ date('Y') }} Bidang Bina Marga — Sistem Agenda Surat
     </p>
 </div>
 

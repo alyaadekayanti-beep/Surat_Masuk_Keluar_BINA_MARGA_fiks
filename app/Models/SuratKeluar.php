@@ -9,7 +9,7 @@ class SuratKeluar extends Model
     protected $table = 'surat_keluar';
 
     protected $fillable = [
-        'no_urut', 'no_berkas', 'alamat_penerima', 'email_penerima',
+        'no_urut', 'no_surat_auto', 'no_berkas', 'alamat_penerima', 'email_penerima',
         'tanggal_surat', 'perihal', 'no_petunjuk',
         'no_surat', 'bulan', 'file_path',
     ];

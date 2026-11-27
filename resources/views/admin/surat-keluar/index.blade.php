@@ -23,10 +23,21 @@
                 <i class="fas fa-search"></i>
             </button>
         </form>
-        <a href="{{ route('admin.surat-keluar.create') }}"
-           class="flex items-center gap-2 bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary-700 transition-all flex-shrink-0">
-            <i class="fas fa-plus text-xs"></i> Tambah Surat
-        </a>
+        <div class="flex items-center gap-2 flex-shrink-0">
+            {{-- Ekspor --}}
+            <a href="{{ route('admin.surat-keluar.export.excel', request()->query()) }}"
+               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-green-700 border border-green-200 rounded-xl hover:bg-green-50 transition-all">
+                <i class="fas fa-file-excel text-green-600"></i> Excel
+            </a>
+            <a href="{{ route('admin.surat-keluar.export.pdf', request()->query()) }}"
+               class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 border border-red-200 rounded-xl hover:bg-red-50 transition-all">
+                <i class="fas fa-file-pdf text-red-500"></i> PDF
+            </a>
+            <a href="{{ route('admin.surat-keluar.create') }}"
+               class="flex items-center gap-2 bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-primary-700 transition-all">
+                <i class="fas fa-plus text-xs"></i> Tambah Surat
+            </a>
+        </div>
     </div>
 
     <div class="overflow-x-auto">
@@ -35,9 +46,9 @@
                 <tr class="bg-gray-50 text-left">
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">No. Urut</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">No. Berkas</th>
+                    <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">No. Surat</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Alamat Penerima</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Tgl. Surat</th>
-                    <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">No. Surat</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Perihal</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Bulan</th>
                     <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide text-center">Aksi</th>
@@ -48,9 +59,11 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-4 py-3 text-gray-500 text-xs font-mono">{{ $suratKeluar->firstItem() + $loop->index }}</td>
                     <td class="px-4 py-3 text-gray-600 text-xs">{{ $surat->no_berkas ?: '-' }}</td>
+                    <td class="px-4 py-3 text-green-700 text-xs font-mono font-semibold">
+                        {{ $surat->no_surat_auto ?: ($surat->no_surat ?: '-') }}
+                    </td>
                     <td class="px-4 py-3"><p class="text-gray-800 font-medium truncate max-w-[150px]">{{ $surat->alamat_penerima }}</p></td>
                     <td class="px-4 py-3 text-gray-600 text-xs whitespace-nowrap">{{ $surat->tanggal_surat?->format('d/m/Y') }}</td>
-                    <td class="px-4 py-3 text-gray-600 text-xs font-mono">{{ $surat->no_surat ?: '-' }}</td>
                     <td class="px-4 py-3"><p class="text-gray-800 truncate max-w-[180px]">{{ $surat->perihal }}</p></td>
                     <td class="px-4 py-3">
                         @if($surat->bulan)
@@ -61,6 +74,10 @@
                     </td>
                     <td class="px-4 py-3">
                         <div class="flex items-center justify-center gap-1">
+                            <a href="{{ route('admin.surat-keluar.show', $surat) }}"
+                               class="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-all" title="Detail">
+                                <i class="fas fa-eye text-xs"></i>
+                            </a>
                             <a href="{{ route('admin.surat-keluar.edit', $surat) }}"
                                class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Edit">
                                 <i class="fas fa-pencil text-xs"></i>

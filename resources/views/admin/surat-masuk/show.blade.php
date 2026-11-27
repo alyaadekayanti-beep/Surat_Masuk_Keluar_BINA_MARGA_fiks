@@ -23,13 +23,20 @@
                 </div>
                 <div>
                     <p class="font-semibold text-gray-900">{{ $suratMasuk->perihal }}</p>
-                    <p class="text-sm text-gray-500">No. Agenda: <span class="font-mono font-medium">#{{ str_pad($suratMasuk->no_urut, 4, '0', STR_PAD_LEFT) }}</span></p>
+                    <div class="flex items-center gap-2 mt-1 flex-wrap">
+                        <p class="text-sm text-gray-500">No. Agenda: <span class="font-mono font-medium">#{{ str_pad($suratMasuk->no_urut, 4, '0', STR_PAD_LEFT) }}</span></p>
+                        @if($suratMasuk->no_surat_auto)
+                        <span class="inline-flex items-center gap-1 bg-primary-50 text-primary-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-primary-100">
+                            <i class="fas fa-hashtag text-xs"></i> {{ $suratMasuk->no_surat_auto }}
+                        </span>
+                        @endif
+                    </div>
                 </div>
             </div>
 
             @foreach([
                 ['No. Berkas', $suratMasuk->no_berkas ?: '-'],
-                ['No. Surat', $suratMasuk->no_surat ?: '-'],
+                ['No. Surat Resmi', $suratMasuk->no_surat ?: '-'],
                 ['Alamat Pengirim', $suratMasuk->alamat_pengirim],
                 ['Email Pengirim', $suratMasuk->email_pengirim ?: '-'],
                 ['Tanggal Surat', $suratMasuk->tanggal_surat?->format('d F Y')],
@@ -42,13 +49,36 @@
             </div>
             @endforeach
 
+            {{-- Ruangan Tujuan --}}
+            <div class="flex gap-4">
+                <span class="text-xs text-gray-500 w-36 flex-shrink-0 mt-0.5">Ruangan Tujuan</span>
+                @if($suratMasuk->ruangan)
+                    <span class="text-sm font-medium text-sky-700 flex items-center gap-1.5">
+                        <i class="fas fa-door-open text-xs"></i>
+                        {{ $suratMasuk->ruangan->nama_ruangan }}
+                        @if($suratMasuk->ruangan->nama_perwakilan)
+                            <span class="text-gray-500 font-normal">({{ $suratMasuk->ruangan->nama_perwakilan }})</span>
+                        @endif
+                    </span>
+                @else
+                    <span class="text-sm text-gray-400 italic">Umum / Tidak Ditentukan</span>
+                @endif
+            </div>
+
             @if($suratMasuk->file_path)
             <div class="flex gap-4">
                 <span class="text-xs text-gray-500 w-36 flex-shrink-0 mt-0.5">Lampiran</span>
-                <a href="{{ asset('storage/' . $suratMasuk->file_path) }}" target="_blank"
-                   class="text-sm text-primary-600 hover:text-primary-800 flex items-center gap-1.5">
-                    <i class="fas fa-file text-xs"></i> {{ basename($suratMasuk->file_path) }}
-                </a>
+                <div class="flex items-center gap-3">
+                    <a href="{{ $fileUrl }}" target="_blank"
+                       class="text-sm text-primary-600 hover:text-primary-800 flex items-center gap-1.5">
+                        <i class="fas fa-eye text-xs"></i> Lihat File
+                    </a>
+                    <span class="text-gray-300">|</span>
+                    <a href="{{ $fileDownload }}" target="_blank"
+                       class="text-sm text-green-600 hover:text-green-800 flex items-center gap-1.5">
+                        <i class="fas fa-file-download text-xs"></i> Download
+                    </a>
+                </div>
             </div>
             @endif
 
@@ -80,6 +110,9 @@
                 </div>
             </div>
             @endif
+
+            {{-- Log Notifikasi (dihapus) --}}
+
         </div>
     </div>
 </div>

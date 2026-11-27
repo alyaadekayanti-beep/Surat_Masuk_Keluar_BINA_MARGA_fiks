@@ -11,19 +11,27 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Admin default
-        User::create([
-            'name'     => 'Administrator',
-            'email'    => 'admin@binamarga.go.id',
-            'password' => Hash::make('admin12345'),
-            'role'     => 'admin',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@binamarga.go.id'],
+            [
+                'name'     => 'Administrator',
+                'password' => Hash::make('admin12345'),
+                'role'     => 'admin',
+            ]
+        );
 
         // User contoh
-        User::create([
-            'name'     => 'Pengguna Demo',
-            'email'    => 'pengguna@binamarga.go.id',
-            'password' => Hash::make('pengguna12345'),
-            'role'     => 'user',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'pengguna@binamarga.go.id'],
+            [
+                'name'     => 'Pengguna Demo',
+                'password' => Hash::make('pengguna12345'),
+                'role'     => 'user',
+            ]
+        );
+
+        // Seed data ruangan
+        $this->call(RuanganSeeder::class);
     }
 }
+

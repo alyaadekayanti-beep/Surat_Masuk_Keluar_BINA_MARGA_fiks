@@ -4,14 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SuratKeluar;
+use App\Services\ExportService;
+use App\Services\GoogleDriveService;
+use App\Services\NomorSuratKeluarService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class SuratKeluarController extends Controller
 {
+    public function __construct(
+        private readonly GoogleDriveService      $drive,
+        private readonly NomorSuratKeluarService $nomor,
+        private readonly ExportService           $export,
+    ) {}
+
     public function index(Request $request): View
     {
         $query = SuratKeluar::query();
@@ -21,12 +29,15 @@ class SuratKeluarController extends Controller
             $query->where(function ($q) use ($s) {
                 $q->where('perihal', 'like', "%{$s}%")
                   ->orWhere('alamat_penerima', 'like', "%{$s}%")
+                  ->orWhere('no_surat_auto', 'like', "%{$s}%")
                   ->orWhere('no_surat', 'like', "%{$s}%");
             });
         }
-
         if ($request->filled('bulan')) {
             $query->where('bulan', $request->bulan);
+        }
+        if ($request->filled('tahun')) {
+            $query->whereYear('tanggal_surat', $request->tahun);
         }
 
         $suratKeluar = $query->orderBy('created_at')->orderBy('id')->paginate(15)->withQueryString();
@@ -42,37 +53,39 @@ class SuratKeluarController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'no_berkas'      => 'nullable|string|max:100',
-            'alamat_penerima'=> 'required|string|max:500',
-            'email_penerima' => 'required|email|max:255',
-            'tanggal_surat'  => 'required|date',
-            'perihal'        => 'required|string|max:500',
-            'no_petunjuk'    => 'nullable|string|max:100',
-            'no_surat'       => 'nullable|string|max:100',
-            'bulan'          => 'nullable|string|max:20',
-            'file_surat'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'no_berkas'       => 'nullable|string|max:100',
+            'alamat_penerima' => 'required|string|max:500',
+            'email_penerima'  => 'required|email|max:255',
+            'tanggal_surat'   => 'required|date',
+            'perihal'         => 'required|string|max:500',
+            'no_petunjuk'     => 'nullable|string|max:100',
+            'bulan'           => 'nullable|string|max:20',
+            'file_surat'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ]);
-
-        $tahun  = now()->year;
-        $noUrut = SuratKeluar::whereYear('created_at', $tahun)->count() + 1;
 
         $filePath = null;
         if ($request->hasFile('file_surat')) {
-            $filePath = $request->file('file_surat')->store('surat_keluar', 'public');
+            $filePath = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
         }
 
+        $nomor = $this->nomor->generate();
+
         SuratKeluar::create(array_merge($validated, [
-            'no_urut'   => $noUrut,
-            'file_path' => $filePath,
+            'no_urut'       => $nomor['no_urut'],
+            'no_surat_auto' => $nomor['no_surat_auto'],
+            'file_path'     => $filePath,
         ]));
 
         return redirect()->route('admin.surat-keluar.index')
-            ->with('success', 'Surat keluar berhasil ditambahkan.');
+            ->with('success', 'Surat keluar berhasil ditambahkan. Nomor: ' . $nomor['no_surat_auto']);
     }
 
     public function show(SuratKeluar $suratKeluar): View
     {
-        return view('admin.surat-keluar.show', compact('suratKeluar'));
+        $fileUrl      = $this->drive->getUrl($suratKeluar->file_path);
+        $fileDownload = $this->drive->getDownloadUrl($suratKeluar->file_path);
+
+        return view('admin.surat-keluar.show', compact('suratKeluar', 'fileUrl', 'fileDownload'));
     }
 
     public function edit(SuratKeluar $suratKeluar): View
@@ -83,24 +96,22 @@ class SuratKeluarController extends Controller
     public function update(Request $request, SuratKeluar $suratKeluar): RedirectResponse
     {
         $validated = $request->validate([
-            'no_berkas'      => 'nullable|string|max:100',
-            'alamat_penerima'=> 'required|string|max:500',
-            'email_penerima' => 'nullable|email|max:255',
-            'tanggal_surat'  => 'required|date',
-            'perihal'        => 'required|string|max:500',
-            'no_petunjuk'    => 'nullable|string|max:100',
-            'no_surat'       => 'nullable|string|max:100',
-            'bulan'          => 'nullable|string|max:20',
-            'file_surat'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'no_berkas'       => 'nullable|string|max:100',
+            'alamat_penerima' => 'required|string|max:500',
+            'email_penerima'  => 'nullable|email|max:255',
+            'tanggal_surat'   => 'required|date',
+            'perihal'         => 'required|string|max:500',
+            'no_petunjuk'     => 'nullable|string|max:100',
+            'bulan'           => 'nullable|string|max:20',
+            'file_surat'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
         ]);
 
         if ($request->hasFile('file_surat')) {
-            if ($suratKeluar->file_path) {
-                \Storage::disk('public')->delete($suratKeluar->file_path);
-            }
-            $validated['file_path'] = $request->file('file_surat')->store('surat_keluar', 'public');
+            $this->drive->delete($suratKeluar->file_path);
+            $validated['file_path'] = $this->drive->upload($request->file('file_surat'), 'surat_keluar');
         }
 
+        // no_surat_auto tidak boleh diubah lewat form edit
         $suratKeluar->update($validated);
 
         return redirect()->route('admin.surat-keluar.index')
@@ -109,7 +120,7 @@ class SuratKeluarController extends Controller
 
     public function destroy(SuratKeluar $suratKeluar): RedirectResponse
     {
-        $tahun = $suratKeluar->created_at->year;
+        $tahun    = $suratKeluar->created_at->year;
         $filePath = $suratKeluar->file_path;
 
         DB::transaction(function () use ($suratKeluar, $tahun) {
@@ -129,11 +140,21 @@ class SuratKeluarController extends Controller
             }
         });
 
-        if ($filePath) {
-            Storage::disk('public')->delete($filePath);
-        }
+        $this->drive->delete($filePath);
 
         return redirect()->route('admin.surat-keluar.index')
             ->with('success', 'Surat keluar berhasil dihapus.');
+    }
+
+    // ── Ekspor ────────────────────────────────────────────────────────────
+
+    public function exportExcel(Request $request): mixed
+    {
+        return $this->export->suratKeluarExcel($request->only('search', 'bulan', 'tahun'));
+    }
+
+    public function exportPdf(Request $request): mixed
+    {
+        return $this->export->suratKeluarPdf($request->only('search', 'bulan', 'tahun'));
     }
 }

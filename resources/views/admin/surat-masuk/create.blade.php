@@ -23,19 +23,20 @@
             </div>
             @endif
 
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Berkas</label>
-                    <input type="text" name="no_berkas" value="{{ old('no_berkas') }}"
-                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400"
-                        placeholder="Nomor berkas">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Surat</label>
-                    <input type="text" name="no_surat" value="{{ old('no_surat') }}"
-                        class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400"
-                        placeholder="Nomor resmi surat">
-                </div>
+            {{-- Info nomor otomatis --}}
+            <div class="flex items-center gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                <i class="fas fa-info-circle text-blue-500 flex-shrink-0"></i>
+                <p class="text-xs text-blue-700">
+                    <strong>Nomor surat</strong> dibuat otomatis oleh sistem saat disimpan.
+                    Format: <code class="bg-blue-100 px-1 rounded font-mono">001/SM/XI/2026</code>
+                </p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">No. Berkas</label>
+                <input type="text" name="no_berkas" value="{{ old('no_berkas') }}"
+                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    placeholder="Nomor berkas arsip">
             </div>
 
             <div>
@@ -87,6 +88,23 @@
                         class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400"
                         placeholder="Nomor paket">
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">
+                    Tujuan Ruangan / Unit
+                    <span class="text-gray-400 font-normal normal-case ml-1">(opsional)</span>
+                </label>
+                <select name="ruangan_id"
+                    class="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white">
+                    <option value="">— Surat Umum / Tanpa Ruangan Spesifik —</option>
+                    @foreach($ruangan as $r)
+                        <option value="{{ $r->id }}" {{ old('ruangan_id') == $r->id ? 'selected' : '' }}>
+                            {{ $r->nama_ruangan }}{{ $r->kode_ruangan ? ' (' . $r->kode_ruangan . ')' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-400 mt-1">Pilih ruangan / unit tujuan surat ini.</p>
             </div>
 
             <div>

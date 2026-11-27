@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun — Bina Marga</title>
+    <title>Daftar Akun — Bidang Bina Marga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -26,7 +26,7 @@
 <div class="w-full max-w-md">
 
     <div class="text-center mb-8">
-        <a href="{{ route('login', ['role' => $role]) }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
+        <a href="{{ route('login', ['role' => 'user']) }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors">
             <i class="fas fa-arrow-left text-xs"></i> Sudah punya akun? Masuk
         </a>
     </div>
@@ -41,20 +41,8 @@
                 </div>
                 <div>
                     <p class="text-xs text-primary-300 uppercase tracking-widest font-medium">Pendaftaran Akun</p>
-                    <p class="text-lg font-semibold text-white">{{ $role === 'admin' ? 'Administrator' : 'Pengguna' }}</p>
+                    <p class="text-lg font-semibold text-white">Pengguna Baru</p>
                 </div>
-            </div>
-
-            {{-- Role Switcher --}}
-            <div class="flex bg-primary-900 rounded-xl p-1 gap-1">
-                <a href="{{ route('register', ['role' => 'admin']) }}"
-                   class="flex-1 text-center text-xs font-medium py-2 rounded-lg transition-all {{ $role === 'admin' ? 'bg-white text-primary-800 shadow-sm' : 'text-primary-300 hover:text-white' }}">
-                    <i class="fas fa-shield-halved mr-1.5"></i>Admin
-                </a>
-                <a href="{{ route('register', ['role' => 'user']) }}"
-                   class="flex-1 text-center text-xs font-medium py-2 rounded-lg transition-all {{ $role === 'user' ? 'bg-white text-primary-800 shadow-sm' : 'text-primary-300 hover:text-white' }}">
-                    <i class="fas fa-user mr-1.5"></i>Pengguna
-                </a>
             </div>
         </div>
 
@@ -62,7 +50,6 @@
         <div class="px-8 py-7">
             <form method="POST" action="{{ route('register.post') }}">
                 @csrf
-                <input type="hidden" name="role" value="{{ $role }}">
 
                 @if($errors->any())
                 <div class="bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-5 flex items-start gap-2.5">
@@ -151,15 +138,15 @@
                     <div class="bg-primary-50 border border-primary-100 rounded-xl px-4 py-3 flex items-start gap-2.5">
                         <i class="fas fa-info-circle text-primary-500 mt-0.5 text-sm flex-shrink-0"></i>
                         <p class="text-xs text-primary-700">
-                            Anda mendaftar sebagai <strong>{{ $role === 'admin' ? 'Administrator' : 'Pengguna' }}</strong>.
-                            {{ $role === 'admin' ? 'Akun admin memiliki akses penuh ke seluruh data sistem.' : 'Anda dapat melacak status surat yang pernah Anda kirimkan.' }}
+                            Daftar sebagai <strong>Pengguna</strong>.
+                            Setelah mendaftar, Anda langsung bisa mengirim surat dan memantau statusnya di dashboard.
                         </p>
                     </div>
 
                     <button type="submit"
                         class="w-full bg-primary-600 text-white text-sm font-semibold py-3 px-4 rounded-xl hover:bg-primary-700 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm shadow-primary-200">
                         <i class="fas fa-user-plus text-xs"></i>
-                        Buat Akun {{ $role === 'admin' ? 'Admin' : 'Pengguna' }}
+                        Buat Akun
                     </button>
                 </div>
             </form>
@@ -167,7 +154,7 @@
             <div class="mt-6 pt-6 border-t border-gray-100 text-center">
                 <p class="text-sm text-gray-500">
                     Sudah punya akun?
-                    <a href="{{ route('login', ['role' => $role]) }}"
+                    <a href="{{ route('login', ['role' => 'user']) }}"
                        class="text-primary-600 font-semibold hover:text-primary-800 transition-colors">
                         Masuk di sini
                     </a>
@@ -177,7 +164,7 @@
     </div>
 
     <p class="text-center text-xs text-gray-400 mt-6">
-        © {{ date('Y') }} Dinas Bina Marga — Sistem Agenda Surat
+        © {{ date('Y') }} Bidang Bina Marga — Sistem Agenda Surat
     </p>
 </div>
 

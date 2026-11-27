@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard Pengguna') — Bina Marga</title>
+    <title>@yield('title', 'Dashboard Pengguna') — Bidang Bina Marga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -34,7 +34,7 @@
                 class="w-9 h-9 object-cover rounded-lg">
             </div>
             <div>
-                <p class="text-sm font-semibold text-gray-800">Bina Marga</p>
+                <p class="text-sm font-semibold text-gray-800">Bidang Bina Marga</p>
                 <p class="text-xs text-gray-500">Portal Surat</p>
             </div>
         </div>
@@ -72,7 +72,7 @@
     </main>
 
     <footer class="text-center py-4 text-xs text-gray-400 border-t border-gray-200">
-        © {{ date('Y') }} Dinas Bina Marga — Sistem Agenda Surat
+        © {{ date('Y') }} Bidang Bina Marga — Sistem Agenda Surat
     </footer>
 </div>
 

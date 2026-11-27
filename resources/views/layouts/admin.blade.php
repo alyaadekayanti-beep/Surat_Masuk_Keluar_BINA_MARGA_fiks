@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard Admin') — Bina Marga</title>
+    <title>@yield('title', 'Dashboard Admin') — Bidang Bina Marga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -75,6 +75,18 @@
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all {{ request()->routeIs('admin.surat-keluar.*') ? 'bg-primary-600 text-white' : 'text-primary-200 hover:bg-primary-800 hover:text-white' }}">
                 <i class="fas fa-paper-plane w-4 text-center"></i>
                 <span>Surat Keluar</span>
+            </a>
+
+            <a href="{{ route('admin.search') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all {{ request()->routeIs('admin.search') ? 'bg-primary-600 text-white' : 'text-primary-200 hover:bg-primary-800 hover:text-white' }}">
+                <i class="fas fa-search w-4 text-center"></i>
+                <span>Pencarian</span>
+            </a>
+
+            <a href="{{ route('admin.ruangan.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all {{ request()->routeIs('admin.ruangan.*') ? 'bg-primary-600 text-white' : 'text-primary-200 hover:bg-primary-800 hover:text-white' }}">
+                <i class="fas fa-door-open w-4 text-center"></i>
+                <span>Ruangan</span>
             </a>
 
             <div class="pt-2">

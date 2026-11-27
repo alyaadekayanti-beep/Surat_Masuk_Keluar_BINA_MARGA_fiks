@@ -31,7 +31,7 @@
             <span style="font-size:28px;">✉️</span>
         </div>
         <h1>Konfirmasi Pengiriman Surat</h1>
-        <p>Dinas Bina Marga — Sistem Agenda Surat</p>
+        <p>Bidang Bina Marga — Sistem Agenda Surat</p>
     </div>
 
     <div class="body">
@@ -60,10 +60,10 @@
                 <span class="detail-label">Tanggal Surat</span>
                 <span class="detail-value">{{ $surat->tanggal_surat?->format('d F Y') }}</span>
             </div>
-            @if($surat->no_surat)
+            @if($surat->no_surat_auto)
             <div class="detail-row">
                 <span class="detail-label">Nomor Surat</span>
-                <span class="detail-value">{{ $surat->no_surat }}</span>
+                <span class="detail-value" style="font-family: monospace; font-weight: bold; color: #006ec6;">{{ $surat->no_surat_auto }}</span>
             </div>
             @endif
             <div class="detail-row">
@@ -79,7 +79,7 @@
     </div>
 
     <div class="footer">
-        <p>© {{ date('Y') }} Dinas Bina Marga &nbsp;·&nbsp; Sistem Agenda Surat Digital</p>
+        <p>© {{ date('Y') }} Bidang Bina Marga &nbsp;·&nbsp; Sistem Agenda Surat Digital</p>
         <p style="margin-top: 4px;">Email ini dikirim otomatis oleh sistem, mohon jangan membalas email ini.</p>
     </div>
 </div>

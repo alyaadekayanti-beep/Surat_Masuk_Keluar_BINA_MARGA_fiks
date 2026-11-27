@@ -55,7 +55,9 @@ class AuthController extends Controller
     /** Tampilkan halaman register */
     public function showRegister(Request $request): View
     {
-        $role = $request->query('role', 'user');
+        // Hanya role 'user' yang bisa mendaftar sendiri
+        // Role 'admin' hanya dibuat oleh super admin / seeder
+        $role = 'user';
         return view('auth.register', compact('role'));
     }
 
@@ -66,7 +68,6 @@ class AuthController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role'     => 'required|in:admin,user',
         ], [
             'name.required'      => 'Nama wajib diisi.',
             'email.required'     => 'Email wajib diisi.',
@@ -75,18 +76,18 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
+        // Role selalu 'user' — admin hanya dibuat via seeder / panel khusus
         $user = User::create([
             'name'     => $request->name,
             'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role'     => $request->role,
+            'role'     => 'user',
         ]);
 
         Auth::login($user);
 
-        return redirect()->route(
-            $user->isAdmin() ? 'admin.dashboard' : 'user.dashboard'
-        )->with('success', 'Akun berhasil dibuat. Selamat datang, ' . $user->name . '!');
+        return redirect()->route('user.dashboard')
+            ->with('success', 'Akun berhasil dibuat. Selamat datang, ' . $user->name . '!');
     }
 
     /** Logout */

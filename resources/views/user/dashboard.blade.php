@@ -102,9 +102,17 @@
                         <div>
                             <p class="text-sm font-semibold text-gray-800">{{ $surat->perihal }}</p>
                             <p class="text-xs text-gray-500 mt-0.5">
-                                No. Surat: {{ $surat->no_surat ?: '-' }} &nbsp;·&nbsp;
+                                @if($surat->no_surat_auto)
+                                    <span class="font-mono font-semibold text-primary-600">{{ $surat->no_surat_auto }}</span>
+                                    &nbsp;·&nbsp;
+                                @endif
                                 {{ $surat->tanggal_surat?->format('d M Y') }}
                             </p>
+                            @if($surat->ruangan)
+                            <p class="text-xs text-sky-700 mt-0.5">
+                                <i class="fas fa-door-open mr-1"></i> Tujuan: {{ $surat->ruangan->nama_ruangan }}
+                            </p>
+                            @endif
                         </div>
                         <div class="flex-shrink-0">
                             @if($surat->disposisi)
@@ -173,8 +181,17 @@
         <form method="POST" action="{{ route('user.surat-masuk.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
+            {{-- Info nomor otomatis --}}
+            <div class="flex items-center gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                <i class="fas fa-info-circle text-blue-500 text-sm flex-shrink-0"></i>
+                <p class="text-xs text-blue-700">
+                    <strong>Nomor surat</strong> akan dibuat otomatis oleh sistem setelah surat dikirim.
+                    Format: <code class="bg-blue-100 px-1 rounded">001/SM/XI/2026</code>
+                </p>
+            </div>
+
             <div>
-                <label for="alamat_pengirim" class="mb-1 block text-sm font-medium">Alamat / Instansi Pengirim</label>
+                <label for="alamat_pengirim" class="mb-1 block text-sm font-medium">Alamat / Instansi Pengirim <span class="text-red-500">*</span></label>
                 <textarea id="alamat_pengirim" name="alamat_pengirim" rows="2" required
                     class="w-full rounded-lg border border-gray-300 p-3 text-sm">{{ old('alamat_pengirim') }}</textarea>
                 @error('alamat_pengirim') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -186,26 +203,39 @@
                     class="w-full rounded-lg border border-gray-300 bg-gray-100 p-3 text-sm text-gray-600">
             </div>
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="tanggal_surat" class="mb-1 block text-sm font-medium">Tanggal Surat</label>
-                    <input id="tanggal_surat" type="date" name="tanggal_surat" required value="{{ old('tanggal_surat') }}"
-                        class="w-full rounded-lg border border-gray-300 p-3 text-sm">
-                    @error('tanggal_surat') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="no_surat" class="mb-1 block text-sm font-medium">Nomor Surat</label>
-                    <input id="no_surat" type="text" name="no_surat" value="{{ old('no_surat') }}"
-                        class="w-full rounded-lg border border-gray-300 p-3 text-sm">
-                    @error('no_surat') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                </div>
+            <div>
+                <label for="tanggal_surat" class="mb-1 block text-sm font-medium">Tanggal Surat <span class="text-red-500">*</span></label>
+                <input id="tanggal_surat" type="date" name="tanggal_surat" required value="{{ old('tanggal_surat') }}"
+                    class="w-full rounded-lg border border-gray-300 p-3 text-sm">
+                @error('tanggal_surat') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="perihal" class="mb-1 block text-sm font-medium">Perihal Surat</label>
+                <label for="perihal" class="mb-1 block text-sm font-medium">Perihal Surat <span class="text-red-500">*</span></label>
                 <input id="perihal" type="text" name="perihal" required value="{{ old('perihal') }}"
                     class="w-full rounded-lg border border-gray-300 p-3 text-sm">
                 @error('perihal') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Pilihan Ruangan Tujuan --}}
+            <div>
+                <label for="ruangan_id" class="mb-1 block text-sm font-medium">
+                    Tujuan Ruangan / Unit
+                    <span class="ml-1 text-xs text-gray-400 font-normal">(opsional)</span>
+                </label>
+                <select id="ruangan_id" name="ruangan_id"
+                    class="w-full rounded-lg border border-gray-300 p-3 text-sm bg-white">
+                    <option value="">— Surat Umum / Tanpa Ruangan Spesifik —</option>
+                    @foreach($ruangan as $r)
+                        <option value="{{ $r->id }}" {{ old('ruangan_id') == $r->id ? 'selected' : '' }}>
+                            {{ $r->nama_ruangan }}{{ $r->kode_ruangan ? ' (' . $r->kode_ruangan . ')' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-gray-400">
+                    Pilih ruangan / unit tujuan surat ini.
+                </p>
+                @error('ruangan_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
